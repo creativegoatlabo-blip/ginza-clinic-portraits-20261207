@@ -98,7 +98,7 @@
         part.inert = !current;
       }
     }
-    async function show(index, manual) {
+    async function show(index, manual, direction = 1) {
       stopClock();
       const ticket = ++revision;
       const next = (index + frames.length) % frames.length;
@@ -114,6 +114,7 @@
       if (next !== active) {
         window.clearTimeout(departingTimer);
         frames.forEach(frame => frame.classList.remove("is-departing"));
+        hero.dataset.direction = direction < 0 ? "previous" : "next";
         const outgoing = frames[active];
         outgoing.classList.replace("is-current", "is-departing");
         outgoing.setAttribute("aria-hidden","true");
@@ -129,7 +130,7 @@
       }
       schedule();
     }
-    function step(delta) { show(requested + delta, true); }
+    function step(delta) { show(requested + delta, true, delta); }
     hero.querySelector("[data-scene-prev]").addEventListener("click", () => step(-1));
     hero.querySelector("[data-scene-next]").addEventListener("click", () => step(1));
     hero.addEventListener("keydown", event => {
@@ -187,59 +188,34 @@
     }).catch(() => {});
   }
 
-  function startBeautyFilms() {
-    const videos = [...document.querySelectorAll("[data-beauty-film]")];
-    if (!videos.length || !("IntersectionObserver" in window)) return;
-    const inView = new Set();
-    const stacked = matchMedia("(max-width: 767px), (max-width: 949px) and (hover: none) and (pointer: coarse)");
-    let observer, resizeTimer;
-    function sync(video) {
-      if (!inView.has(video) || document.hidden || motion.matches || navigator.connection?.saveData) {
-        video.pause();
-        return;
+  function startStudyFilms() {
+    const figure = document.querySelector(".visit-film");
+    if (!figure || !("IntersectionObserver" in window)) return;
+    const videos = [...figure.querySelectorAll("[data-study-film]")];
+    let visible = false;
+
+    function sync() {
+      const playable = visible && !document.hidden && !motion.matches && !navigator.connection?.saveData;
+      for (const video of videos) {
+        if (!playable) {
+          video.pause();
+          continue;
+        }
+        if (!video.hasAttribute("src")) video.src = video.dataset.filmSrc;
+        if (!video.ended) video.play().catch(() => {});
       }
-      if (!video.hasAttribute("src")) video.src = video.dataset.filmSrc;
-      if (video.ended) video.currentTime = 0;
-      video.play().catch(() => {});
     }
-    function observeFilms() {
-      observer?.disconnect();
-      inView.clear();
-      const viewport = document.documentElement.clientHeight;
-      const top = document.querySelector(".site-header").offsetHeight;
-      const bottom = document.querySelector(".dock").offsetHeight;
-      const midpoint = Math.round(top + (viewport-top-bottom)*.49);
-      const margin = stacked.matches
-        ? `-${midpoint-4}px 0px -${viewport-midpoint-4}px 0px`
-        : `-${top}px 0px -${bottom}px 0px`;
-      const threshold = stacked.matches ? 0 : .16;
-      observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          const video = entry.target;
-          const visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
-          if (visible) inView.add(video); else inView.delete(video);
-          sync(video);
-        });
-      }, {rootMargin:margin,threshold});
-      videos.forEach(video => { video.pause(); observer.observe(video); });
-    }
-    videos.forEach(video => {
+    for (const video of videos) {
       video.muted = true;
       video.addEventListener("playing", () => video.classList.add("is-playing"));
       video.addEventListener("error", () => video.classList.remove("is-playing"));
-    });
-    observeFilms();
-    window.addEventListener("resize", () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(observeFilms,130);
-    },{passive:true});
-    document.addEventListener("visibilitychange", () => inView.forEach(sync));
-    motion.addEventListener("change", () => {
-      videos.forEach(video => {
-        if (motion.matches) video.classList.remove("is-playing");
-        sync(video);
-      });
-    });
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .18;
+      sync();
+    }, {threshold: [0, .18]}).observe(figure);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
   }
 
   function startRail() {
@@ -413,6 +389,6 @@
   if (hero) { openPage(); startGallery(); }
   if (document.querySelector("[data-staff-rail]")) startRail();
   revealSections();
-  startBeautyFilms();
+  startStudyFilms();
   refreshNotice();
 })();

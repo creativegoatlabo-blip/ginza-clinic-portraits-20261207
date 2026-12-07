@@ -59,3 +59,9 @@
   .comparison[data-device=mobile] .choice-actions { margin-top:auto; gap:4px }
   .comparison[data-device=mobile] .choose { justify-content:space-between; width:100%; padding:9px 12px; min-height:42px; gap:6px }
 }
+.compare-review { margin-top:clamp(38px,5vw,78px); border-block:1px solid var(--line); font-size:13px }
+.compare-review summary { cursor:pointer; padding:15px 0; font-weight:550 }
+.compare-review dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:12px 20px; max-width:58em; margin:7px 0 20px }
+.compare-review dt { font-weight:600 }
+.compare-review dd { margin:0; line-height:1.85 }
+.compare-review>p { color:var(--quiet); margin:0 0 17px; font-size:12px }

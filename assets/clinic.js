@@ -17,35 +17,6 @@ if (menu) {
   });
 }
 
-const dialog = document.querySelector("#film-dialog");
-if (dialog && typeof dialog.showModal === "function") {
-  const video = dialog.querySelector("video");
-  let trigger;
-  for (const link of document.querySelectorAll("[data-film]")) {
-    link.addEventListener("click", event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      trigger = link;
-      if (!video.getAttribute("src")) video.src = link.href;
-      dialog.showModal();
-      video.play().catch(() => {});
-    });
-  }
-  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", event => {
-    if (event.target === dialog) {
-      const rect = dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right ||
-          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-    }
-  });
-  dialog.addEventListener("close", () => {
-    video.pause();
-    if (video.readyState) video.currentTime = 0;
-    trigger?.focus({preventScroll:true});
-  });
-}
-
 const rooms = document.querySelector("[data-gallery]");
 if (rooms) {
   const slides = Array.from(rooms.querySelectorAll("[data-gallery-slide]"));

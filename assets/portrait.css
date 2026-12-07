@@ -15,15 +15,7 @@
 .front-frame.is-current { z-index: 2; opacity: 1; }
 .front-frame img {
   object-fit: cover; object-position: 50% 29%;
-  transform: scale(1.025);
-  transition: transform 7800ms cubic-bezier(.22,.52,.4,1);
 }
-.front-frame.is-current img { transform: scale(1); }
-.front-motion {
-  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 29%;
-  pointer-events:none; opacity:0; transition:opacity .27s ease;
-}
-.front-motion.is-playing { opacity:1; }
 .front-doctor { background: linear-gradient(104deg,#665c55 0%,#9c938b 52%,#c4c6c9 78%); }
 .front-doctor img {
   left: auto; width: 60%; object-position: 50% 24%;
@@ -193,7 +185,6 @@
 @media(max-width:620px){
   .hero-a .a-hero-copy {padding-bottom:clamp(79px,11svh,104px)}
   .front-frame img {object-position:60% 19%}
-  .front-motion {object-position:60% 19%}
   .front-doctor img {width:100%;mask-image:none;-webkit-mask-image:none;object-position:54% 20%}
   .front-clinic img {object-position:51% center}
   .hero-a .a-hero-shade {background:linear-gradient(0deg,#251a12c7 0%,#33251a72 29%,transparent 65%)}
@@ -246,7 +237,6 @@
 @media(prefers-reduced-motion:reduce){
   .opening-signature {display:none!important}
   .front-frame,.front-frame img,[data-reveal],.copy-stack>.scene-layer,.copy-line {transition:none!important;animation:none!important;transform:none!important;filter:none!important}
-  .visit-film video,.front-motion {display:none}
   [data-reveal].waiting-reveal {opacity:1}
 }
 @media print{
@@ -255,18 +245,22 @@
   [data-reveal].waiting-reveal {opacity:1;transform:none}
 }
 
-/* A silent visual study introduces the visit guide. The treatment photographs stay still. */
-.visit-film { display:grid; grid-template-columns:minmax(0,1.36fr) minmax(0,.84fr); column-gap:clamp(5px,1vw,14px); width:calc(100% - 2 * var(--side)); max-width:1120px; margin:0 auto clamp(32px,4.6vw,72px); }
-.visit-film > div { position:relative; height:clamp(185px,24vw,352px); overflow:hidden; background:var(--porcelain); }
-.visit-film img,.visit-film video { width:100%;height:100%;object-fit:cover;display:block; }
-.visit-film video { position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .32s ease; }
-.visit-film video.is-playing { opacity:1; }
-.visit-film-eye img,.visit-film-eye video { object-position:52% 52%; }
-.visit-film-silk img,.visit-film-silk video { object-position:50% 46%; }
-.visit-film figcaption { grid-column:1/-1;text-align:right;color:var(--muted);font-size:10px;letter-spacing:.06em;margin-top:6px; }
 .care-entry:focus-visible { outline-offset:-5px;outline-color:white; }
-@media(max-width:620px){
-  .visit-film {width:calc(100% - 2 * var(--side));column-gap:5px;}
-  .visit-film > div {height:clamp(160px,47vw,254px);}
+
+html:has(#beauty-studies:target) { scroll-behavior:auto; }
+.beauty-studies { margin-block:0 clamp(42px,5.4vw,84px); }
+.beauty-studies figcaption { display:flex;align-items:baseline;gap:14px;padding-bottom:13px;margin-bottom:clamp(12px,1.5vw,22px);border-bottom:1px solid var(--line); }
+.beauty-studies figcaption > span { font:400 clamp(18px,1.6vw,25px)/1.45 var(--serif);letter-spacing:.075em; }
+.beauty-studies figcaption small { font-size:11px;color:var(--muted);letter-spacing:.06em; }
+.beauty-plates { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.35vw,21px); }
+.beauty-plate { display:block;min-width:0;color:var(--ink); }
+.plate-frame { display:block;overflow:hidden;aspect-ratio:4/5;background:var(--porcelain); }
+.plate-frame img { width:100%;height:100%;object-fit:cover;object-position:center; }
+.plate-label { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 1px 4px;font-size:12px;letter-spacing:.1em; }
+.plate-label .icon { width:13px;height:13px;color:var(--muted); }
+@media(hover:hover){.beauty-plate:hover .plate-label{text-decoration:underline;text-underline-offset:4px}}
+@media(max-width:700px){
+  .beauty-plates { grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 9px; }
+  .beauty-studies figcaption { padding-bottom:8px; }
+  .plate-label { padding-top:6px; }
 }
-@media(prefers-reduced-motion:reduce){ .visit-film video {display:none} }

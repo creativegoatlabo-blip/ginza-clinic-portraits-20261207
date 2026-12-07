@@ -37,14 +37,11 @@
     const caption = hero.querySelector("[data-scene-caption]");
     const announcement = hero.querySelector("[data-scene-announcement]");
     const line = hero.querySelector(".scene-timeline i");
-    const portraitFilm = hero.querySelector("[data-front-film]");
-    const mobileFrame = matchMedia("(max-width:620px)");
     const interval = 3000;
     let active = 0, requested = 0, revision = 0;
     let onScreen = hero.getBoundingClientRect().bottom > 0;
     let keyboardFocus = false, hoveringLink = false, held = false;
     let timer, lineAnimation, departingTimer, gesture;
-    let portraitReady = false;
 
     function photo(index) {
       const frame = frames[index];
@@ -58,28 +55,6 @@
       window.clearTimeout(timer);
       lineAnimation?.cancel();
     }
-    function syncPortrait(restart = false) {
-      const net = navigator.connection;
-      const still = motion.matches || net?.saveData || ["slow-2g","2g"].includes(net?.effectiveType);
-      if (!portraitReady || active !== 0 || !onScreen || document.hidden || still) {
-        portraitFilm.pause();
-        if (still) portraitFilm.classList.remove("is-playing");
-        return;
-      }
-      const src = mobileFrame.matches ? portraitFilm.dataset.mobileSrc : portraitFilm.dataset.wideSrc;
-      if (portraitFilm.getAttribute("src") !== src) {
-        portraitFilm.classList.remove("is-playing");
-        portraitFilm.src = src;
-      } else if (restart || portraitFilm.ended) {
-        portraitFilm.classList.remove("is-playing");
-        portraitFilm.currentTime = 0;
-      }
-      portraitFilm.play().catch(() => {});
-    }
-    portraitFilm.muted = true;
-    portraitFilm.addEventListener("playing", () => portraitFilm.classList.add("is-playing"));
-    portraitFilm.addEventListener("error", () => portraitFilm.classList.remove("is-playing"));
-    mobileFrame.addEventListener("change", () => syncPortrait());
     function shouldRotate() {
       return onScreen && !document.hidden && !motion.matches && !held && !keyboardFocus && !hoveringLink;
     }
@@ -122,7 +97,6 @@
         frames[next].setAttribute("aria-hidden","false");
         selectCopy(next);
         active = next;
-        syncPortrait(true);
         count.textContent = String(next + 1).padStart(2,"0");
         caption.textContent = frames[next].dataset.scene;
         if (manual) announcement.textContent = (next + 1) + "枚目　" + caption.textContent;
@@ -170,52 +144,20 @@
     hero.addEventListener("touchcancel", () => { gesture = null; }, {passive:true});
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
-        if (onScreen !== entry.isIntersecting) { onScreen=entry.isIntersecting; schedule(); syncPortrait(); }
+        if (onScreen !== entry.isIntersecting) { onScreen=entry.isIntersecting; schedule(); }
       }).observe(hero);
     }
-    document.addEventListener("visibilitychange", () => { schedule(); syncPortrait(); });
-    motion.addEventListener("change", () => { schedule(); syncPortrait(); });
+    document.addEventListener("visibilitychange", schedule);
+    motion.addEventListener("change", schedule);
     hero.querySelector(".scene-controls").hidden = false;
     schedule();
     photo(0).decode().then(() => {
       window.setTimeout(() => {
-        portraitReady = true;
         if (onScreen && !document.hidden && !navigator.connection?.saveData && !motion.matches) {
           for (let i=1;i<frames.length;i++) photo(i);
         }
-        syncPortrait();
       }, 510);
     }).catch(() => {});
-  }
-
-  function startStudyFilms() {
-    const figure = document.querySelector(".visit-film");
-    if (!figure || !("IntersectionObserver" in window)) return;
-    const videos = [...figure.querySelectorAll("[data-study-film]")];
-    let visible = false;
-
-    function sync() {
-      const playable = visible && !document.hidden && !motion.matches && !navigator.connection?.saveData;
-      for (const video of videos) {
-        if (!playable) {
-          video.pause();
-          continue;
-        }
-        if (!video.hasAttribute("src")) video.src = video.dataset.filmSrc;
-        if (!video.ended) video.play().catch(() => {});
-      }
-    }
-    for (const video of videos) {
-      video.muted = true;
-      video.addEventListener("playing", () => video.classList.add("is-playing"));
-      video.addEventListener("error", () => video.classList.remove("is-playing"));
-    }
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= .18;
-      sync();
-    }, {threshold: [0, .18]}).observe(figure);
-    document.addEventListener("visibilitychange", sync);
-    motion.addEventListener("change", sync);
   }
 
   function startRail() {
@@ -389,6 +331,5 @@
   if (hero) { openPage(); startGallery(); }
   if (document.querySelector("[data-staff-rail]")) startRail();
   revealSections();
-  startStudyFilms();
   refreshNotice();
 })();

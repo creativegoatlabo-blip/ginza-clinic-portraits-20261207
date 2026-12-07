@@ -13,7 +13,7 @@ html:has(.theme-c) {
   --card: #202b25;
   --strong-line: #737767;
   --tint: #304034;
-  --film-bg: #a7957e;
+  --photo-bg: #a7957e;
   --field-ink: #1b241d;
   --curtain: #142019;
   --mask-ease: cubic-bezier(.22,.72,.21,1);
@@ -48,7 +48,7 @@ html:has(.theme-c) {
 }
 .theme-c .front-frames {
   inset:clamp(25px,3vw,54px) var(--side) 83px var(--stage-left);
-  width:auto;height:auto;overflow:hidden;background:var(--film-bg);
+  width:auto;height:auto;overflow:hidden;background:var(--photo-bg);
 }
 .theme-c .hero-a .a-hero-shade { display:none; }
 .theme-c .front-frame {
@@ -58,13 +58,12 @@ html:has(.theme-c) {
 }
 .theme-c .hero-a[data-direction=previous] .front-frame { --closed-mask:inset(0 0 0 100%); }
 .theme-c .front-frame.is-current,.theme-c .front-frame.is-departing { clip-path:inset(0 0 0 0);opacity:1; }
-.theme-c .front-frame img,.theme-c .front-frame .front-motion {
+.theme-c .front-frame img {
   width:100%;height:100%;inset:0;mask-image:none;-webkit-mask-image:none;
   transform:translate3d(0,var(--hero-drift,0px),0) scale(1.075);
   transition:none;object-fit:cover;
 }
-.theme-c .front-frame .front-motion { transition:opacity .25s ease; }
-.theme-c .front-muse img,.theme-c .front-muse video { object-position:79% 39%; }
+.theme-c .front-muse img { object-position:79% 39%; }
 .theme-c .front-doctor img { object-position:52% 17%; }
 .theme-c .front-clinic img { object-position:53% 50%; }
 .theme-c .hero-a .a-hero-copy {
@@ -180,7 +179,7 @@ html:has(.theme-c) {
 .theme-c .room-compose img { transform:translate3d(0,var(--room-drift,0px),0) scale(1.15); }
 .theme-c .room-small img { transform:translate3d(0,var(--inset-drift,0px),0) scale(1.17); }
 .theme-c .visit-guide { background:var(--porcelain);border-block:1px solid var(--line); }
-.theme-c .visit-film { max-width:var(--wide); }
+.theme-c .beauty-studies { max-width:var(--wide); }
 .theme-c .guide-link,.theme-c .guide-link:last-child { border-color:var(--line); }
 .theme-c .guide-link .icon { color:var(--gold); }
 .theme-c .access { background:var(--paper); }
@@ -222,7 +221,7 @@ html:has(.theme-c) {
     height:clamp(407px,calc(100svh - var(--head) - 52px - env(safe-area-inset-bottom)),820px);
   }
   .theme-c .front-frames { position:relative;grid-row:1;inset:auto;width:auto;height:auto;margin:15px var(--side) 0; }
-  .theme-c .front-muse img,.theme-c .front-muse video { object-position:60% 31%; }
+  .theme-c .front-muse img { object-position:60% 31%; }
   .theme-c .front-doctor img { object-position:51% 15%; }
   .theme-c .hero-a .a-hero-copy { grid-row:2;width:calc(100% - 2 * var(--side));margin:0 auto;padding:16px 0 2px; }
   .theme-c .hero-place { font-size:10px;line-height:1.4;letter-spacing:.13em;margin-bottom:6px; }

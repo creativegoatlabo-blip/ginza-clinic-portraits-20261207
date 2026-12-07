@@ -33,6 +33,7 @@
   function startGallery() {
     const frames = [...hero.querySelectorAll("[data-scene]")];
     const copy = [...hero.querySelectorAll("[data-scene-copy]")];
+    const choices = [...hero.querySelectorAll("[data-go-scene]")];
     const count = hero.querySelector("[data-scene-count]");
     const caption = hero.querySelector("[data-scene-caption]");
     const announcement = hero.querySelector("[data-scene-announcement]");
@@ -42,6 +43,7 @@
     let onScreen = hero.getBoundingClientRect().bottom > 0;
     let keyboardFocus = false, hoveringLink = false, held = false;
     let timer, lineAnimation, departingTimer, gesture;
+    let touching = false, blockPhotoClick = false;
 
     function photo(index) {
       const frame = frames[index];
@@ -51,12 +53,30 @@
       img.loading = "eager";
       return img;
     }
+    async function ready(img) {
+      if (!img.complete || !img.naturalWidth) {
+        await new Promise((resolve,reject) => {
+          const loaded = () => { clean(); resolve(); };
+          const failed = () => { clean(); reject(new Error("Photo unavailable")); };
+          const clean = () => {
+            img.removeEventListener("load",loaded);
+            img.removeEventListener("error",failed);
+          };
+          img.addEventListener("load",loaded);
+          img.addEventListener("error",failed);
+          if (img.complete && img.currentSrc) {
+            if (img.naturalWidth) loaded(); else failed();
+          }
+        });
+      }
+      try { await img.decode(); } catch (error) { if (!img.naturalWidth) throw error; }
+    }
     function stopClock() {
       window.clearTimeout(timer);
       lineAnimation?.cancel();
     }
     function shouldRotate() {
-      return onScreen && !document.hidden && !motion.matches && !held && !keyboardFocus && !hoveringLink;
+      return onScreen && !document.hidden && !motion.matches && !held && !touching && !keyboardFocus && !hoveringLink;
     }
     function schedule() {
       stopClock();
@@ -79,11 +99,9 @@
       const next = (index + frames.length) % frames.length;
       requested = next;
       const img = photo(next);
-      try { await img.decode(); } catch {
-        if (!img.naturalWidth) {
-          if (ticket === revision) { requested = active; schedule(); }
-          return;
-        }
+      try { await ready(img); } catch {
+        if (ticket === revision) { requested = active; schedule(); }
+        return;
       }
       if (ticket !== revision || (!manual && !shouldRotate())) return;
       if (next !== active) {
@@ -96,6 +114,7 @@
         frames[next].classList.add("is-current");
         frames[next].setAttribute("aria-hidden","false");
         selectCopy(next);
+        choices.forEach((choice,i) => choice.setAttribute("aria-pressed", String(i === next)));
         active = next;
         count.textContent = String(next + 1).padStart(2,"0");
         caption.textContent = frames[next].dataset.scene;
@@ -105,6 +124,10 @@
       schedule();
     }
     function step(delta) { show(requested + delta, true, delta); }
+    if (choices.length) {
+      hero.querySelector("[data-cover-index]").hidden = false;
+      choices.forEach((choice,i) => choice.addEventListener("click", () => show(i,true,i < active ? -1 : 1)));
+    }
     hero.querySelector("[data-scene-prev]").addEventListener("click", () => step(-1));
     hero.querySelector("[data-scene-next]").addEventListener("click", () => step(1));
     hero.addEventListener("keydown", event => {
@@ -132,16 +155,30 @@
       });
     }
     hero.addEventListener("touchstart", e => {
-      if (e.touches.length !== 1 || e.target.closest("a,button")) { gesture = null; return; }
+      touching = true; blockPhotoClick = false; stopClock(); gesture = null;
+      if (e.touches.length !== 1 || e.target.closest("button,a:not(.cover-photo-link)")) return;
       gesture = {x:e.touches[0].clientX, y:e.touches[0].clientY};
     }, {passive:true});
     hero.addEventListener("touchend", e => {
-      if (!gesture) return;
-      const dx=e.changedTouches[0].clientX-gesture.x, dy=e.changedTouches[0].clientY-gesture.y;
-      gesture = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.4) step(dx < 0 ? 1 : -1);
-    }, {passive:true});
-    hero.addEventListener("touchcancel", () => { gesture = null; }, {passive:true});
+      touching = false;
+      if (gesture) {
+        const dx=e.changedTouches[0].clientX-gesture.x, dy=e.changedTouches[0].clientY-gesture.y;
+        gesture = null;
+        if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4) {
+          blockPhotoClick = true;
+          if (e.cancelable) e.preventDefault();
+          step(dx < 0 ? 1 : -1);
+          return;
+        }
+      }
+      schedule();
+    }, {passive:false});
+    hero.addEventListener("touchcancel", () => { touching=false; gesture=null; schedule(); }, {passive:true});
+    hero.addEventListener("click", e => {
+      if (blockPhotoClick && e.target.closest(".cover-photo-link")) {
+        blockPhotoClick=false; e.preventDefault();
+      }
+    },true);
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
         if (onScreen !== entry.isIntersecting) { onScreen=entry.isIntersecting; schedule(); }
@@ -151,7 +188,7 @@
     motion.addEventListener("change", schedule);
     hero.querySelector(".scene-controls").hidden = false;
     schedule();
-    photo(0).decode().then(() => {
+    ready(photo(0)).then(() => {
       window.setTimeout(() => {
         if (onScreen && !document.hidden && !navigator.connection?.saveData && !motion.matches) {
           for (let i=1;i<frames.length;i++) photo(i);

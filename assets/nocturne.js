@@ -7,6 +7,30 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let scheduled = false;
 
+  const album = page.querySelector("#photo-studies");
+  const albumTools = page.querySelector(".study-rail-tools");
+  const previousStudy = albumTools.querySelector("[data-study-prev]");
+  const nextStudy = albumTools.querySelector("[data-study-next]");
+  function updateAlbum() {
+    const limit = album.scrollWidth - album.clientWidth;
+    albumTools.hidden = limit < 3;
+    previousStudy.disabled = album.scrollLeft < 3;
+    nextStudy.disabled = album.scrollLeft > limit - 3;
+  }
+  function turnAlbum(step) {
+    const edge = album.getBoundingClientRect().left;
+    const current = [...album.children].reduce((best, item) =>
+      Math.abs(item.getBoundingClientRect().left-edge) < Math.abs(best.getBoundingClientRect().left-edge) ? item : best);
+    const target = step > 0 ? current.nextElementSibling : current.previousElementSibling;
+    if (target) album.scrollTo({left:album.scrollLeft + target.getBoundingClientRect().left-edge, behavior:reduced.matches ? "instant" : "smooth"});
+  }
+  previousStudy.addEventListener("click", () => turnAlbum(-1));
+  nextStudy.addEventListener("click", () => turnAlbum(1));
+  album.addEventListener("scroll",updateAlbum,{passive:true});
+  window.addEventListener("resize",updateAlbum,{passive:true});
+  if ("ResizeObserver" in window) new ResizeObserver(updateAlbum).observe(album);
+  updateAlbum();
+
   function paint() {
     scheduled = false;
     if (reduced.matches || document.hidden) return;

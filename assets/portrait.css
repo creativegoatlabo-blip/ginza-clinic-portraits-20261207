@@ -264,3 +264,49 @@ html:has(#beauty-studies:target) { scroll-behavior:auto; }
   .beauty-studies figcaption { padding-bottom:8px; }
   .plate-label { padding-top:6px; }
 }
+
+/* The portrait and the four close studies use independent photographic compositions. */
+.theme-a .front-face img { object-position: center top; }
+.theme-a .front-frame:not(.front-face) { background: #705b4c; }
+.theme-a .front-frame:not(.front-face) img {
+  left: auto; width: 58%; object-position: center 44%;
+  mask-image: linear-gradient(90deg,transparent,#000 16%);
+  -webkit-mask-image: linear-gradient(90deg,transparent,#000 16%);
+}
+.theme-a .front-eyes img { object-position: 64% center; }
+.theme-a .front-abdomen img { object-position: 49% 49%; }
+.theme-a .front-hip img { object-position: 51% 53%; }
+.theme-a .a-hero-copy h1 { font-size: clamp(43px,4.85vw,85px); }
+.doctor-shortcut { color:white; display:inline-flex; align-items:center; gap:11px; min-height:44px; font-size:13px; letter-spacing:.045em; }
+.doctor-shortcut .icon { width:29px; height:29px; border:1px solid #ffffffa6; border-radius:50%; padding:6px; }
+.doctor-shortcut:hover { color:white; text-decoration:underline; text-underline-offset:4px; }
+.fallback-directions { display:flex; flex-wrap:wrap; gap:10px 23px; padding-block:20px; }
+.fallback-directions a { text-decoration:underline; text-underline-offset:4px; }
+
+.beauty-plates { grid-template-columns:1.5fr repeat(2,minmax(0,1fr)); gap:clamp(15px,1.4vw,26px); }
+.beauty-plate .plate-frame { aspect-ratio:1.52; }
+.plate-face { grid-row:span 2; display:flex; flex-direction:column; }
+.plate-face .plate-frame { flex:1; aspect-ratio:auto; min-height:0; position:relative; }
+.plate-face .plate-frame img { position:absolute; inset:0; object-position:center 35%; }
+@media(min-width:701px) {
+  .theme-a .front-frames .front-lips img { object-position:center 38%; }
+}
+@media(max-width:700px) {
+  .theme-a .a-hero-copy h1 { font-size:clamp(33px,8.6vw,54px); }
+  .theme-a .front-face img { object-position:54% top; }
+  .theme-a .front-frame:not(.front-face) img {
+    width:100%; height:100%; object-position:center 39%; mask-image:none; -webkit-mask-image:none;
+  }
+  .theme-a .front-eyes img { object-position:54% center; }
+  .doctor-shortcut { gap:6px; font-size:10px; }
+  .doctor-shortcut .icon { width:24px; height:24px; padding:5px; }
+  .beauty-plates { grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px 11px; }
+  .plate-face { grid-column:1/-1; grid-row:auto; display:block; }
+  .beauty-plate .plate-frame { aspect-ratio:4/5; }
+  .plate-face .plate-frame { aspect-ratio:1.09; }
+  .plate-face .plate-frame img { object-position:center 32%; }
+}
+.front-frame.is-current { pointer-events:auto; }
+.cover-photo-link { position:absolute; inset:0; display:block; touch-action:pan-y pinch-zoom; }
+.hero-a .a-hero-shade,.hero-a .a-hero-copy { pointer-events:none; }
+.hero-a .a-hero-copy a { pointer-events:auto; }

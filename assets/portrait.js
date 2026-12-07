@@ -32,129 +32,214 @@
 
   function startGallery() {
     const frames = [...hero.querySelectorAll("[data-scene]")];
-    const controls = hero.querySelector(".scene-controls");
-    const toggle = hero.querySelector("[data-scene-toggle]");
+    const copy = [...hero.querySelectorAll("[data-scene-copy]")];
     const count = hero.querySelector("[data-scene-count]");
     const caption = hero.querySelector("[data-scene-caption]");
     const announcement = hero.querySelector("[data-scene-announcement]");
-    const progress = hero.querySelector(".scene-timeline i");
-    const holdMs = 6500;
-    let active = 0;
-    let requested = 0;
-    let revision = 0;
-    let auto = !motion.matches;
+    const line = hero.querySelector(".scene-timeline i");
+    const portraitFilm = hero.querySelector("[data-front-film]");
+    const mobileFrame = matchMedia("(max-width:620px)");
+    const interval = 3000;
+    let active = 0, requested = 0, revision = 0;
     let onScreen = hero.getBoundingClientRect().bottom > 0;
-    let timer;
-    let progressAnimation;
-    let departingTimer;
-    let gesture;
+    let keyboardFocus = false, hoveringLink = false, held = false;
+    let timer, lineAnimation, departingTimer, gesture;
+    let portraitReady = false;
 
-    function photo(frame) {
+    function photo(index) {
+      const frame = frames[index];
       const template = frame.querySelector("template");
       if (template) template.replaceWith(template.content.cloneNode(true));
       const img = frame.querySelector("img");
       img.loading = "eager";
       return img;
     }
-    function clearClock() {
+    function stopClock() {
       window.clearTimeout(timer);
-      progressAnimation?.cancel();
+      lineAnimation?.cancel();
+    }
+    function syncPortrait(restart = false) {
+      const net = navigator.connection;
+      const still = motion.matches || net?.saveData || ["slow-2g","2g"].includes(net?.effectiveType);
+      if (!portraitReady || active !== 0 || !onScreen || document.hidden || still) {
+        portraitFilm.pause();
+        if (still) portraitFilm.classList.remove("is-playing");
+        return;
+      }
+      const src = mobileFrame.matches ? portraitFilm.dataset.mobileSrc : portraitFilm.dataset.wideSrc;
+      if (portraitFilm.getAttribute("src") !== src) {
+        portraitFilm.classList.remove("is-playing");
+        portraitFilm.src = src;
+      } else if (restart || portraitFilm.ended) {
+        portraitFilm.classList.remove("is-playing");
+        portraitFilm.currentTime = 0;
+      }
+      portraitFilm.play().catch(() => {});
+    }
+    portraitFilm.muted = true;
+    portraitFilm.addEventListener("playing", () => portraitFilm.classList.add("is-playing"));
+    portraitFilm.addEventListener("error", () => portraitFilm.classList.remove("is-playing"));
+    mobileFrame.addEventListener("change", () => syncPortrait());
+    function shouldRotate() {
+      return onScreen && !document.hidden && !motion.matches && !held && !keyboardFocus && !hoveringLink;
     }
     function schedule() {
-      clearClock();
-      if (!auto || !onScreen || document.hidden) return;
-      if (!motion.matches && progress.animate) {
-        progressAnimation = progress.animate(
-          [{transform:"scaleX(0)"}, {transform:"scaleX(1)"}],
-          {duration: holdMs, fill:"forwards"}
-        );
-      }
-      timer = window.setTimeout(() => show(active + 1, false), holdMs);
+      stopClock();
+      if (!shouldRotate()) return;
+      lineAnimation = line.animate?.([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],
+        {duration:interval,fill:"forwards"});
+      timer = window.setTimeout(() => show(active + 1, false), interval);
     }
-    function setAuto(value) {
-      auto = value;
-      if (!value) { revision++; requested = active; }
-      toggle.classList.toggle("is-paused", !auto);
-      toggle.setAttribute("aria-label", auto ? "写真の自動切り替えを一時停止" : "写真の自動切り替えを再生");
-      schedule();
+    function selectCopy(next) {
+      for (const part of copy) {
+        const current = Number(part.dataset.sceneCopy) === next;
+        part.classList.toggle("is-current", current);
+        part.setAttribute("aria-hidden", String(!current));
+        part.inert = !current;
+      }
     }
     async function show(index, manual) {
-      clearClock();
+      stopClock();
       const ticket = ++revision;
-      const next = ((index % frames.length) + frames.length) % frames.length;
+      const next = (index + frames.length) % frames.length;
       requested = next;
-      const image = photo(frames[next]);
-      try { await image.decode(); } catch {
-        if (!image.naturalWidth) {
+      const img = photo(next);
+      try { await img.decode(); } catch {
+        if (!img.naturalWidth) {
           if (ticket === revision) { requested = active; schedule(); }
           return;
         }
       }
-      if (ticket !== revision || (!manual && (!auto || !onScreen || document.hidden))) return;
-      if (active !== next) {
+      if (ticket !== revision || (!manual && !shouldRotate())) return;
+      if (next !== active) {
         window.clearTimeout(departingTimer);
         frames.forEach(frame => frame.classList.remove("is-departing"));
-        const departing = frames[active];
-        departing.classList.remove("is-current");
-        departing.classList.add("is-departing");
-        departing.setAttribute("aria-hidden","true");
+        const outgoing = frames[active];
+        outgoing.classList.replace("is-current", "is-departing");
+        outgoing.setAttribute("aria-hidden","true");
         frames[next].classList.add("is-current");
         frames[next].setAttribute("aria-hidden","false");
+        selectCopy(next);
         active = next;
-        count.textContent = String(next + 1).padStart(2, "0");
+        syncPortrait(true);
+        count.textContent = String(next + 1).padStart(2,"0");
         caption.textContent = frames[next].dataset.scene;
         if (manual) announcement.textContent = (next + 1) + "枚目　" + caption.textContent;
-        departingTimer = window.setTimeout(() => departing.classList.remove("is-departing"), motion.matches ? 0 : 1300);
+        departingTimer = window.setTimeout(() => outgoing.classList.remove("is-departing"), motion.matches ? 0 : 780);
       }
       schedule();
     }
-    function manualStep(step) {
-      const next = requested + step;
-      setAuto(false);
-      show(next, true);
-    }
-    hero.querySelector("[data-scene-prev]").addEventListener("click", () => manualStep(-1));
-    hero.querySelector("[data-scene-next]").addEventListener("click", () => manualStep(1));
-    toggle.addEventListener("click", () => setAuto(!auto));
+    function step(delta) { show(requested + delta, true); }
+    hero.querySelector("[data-scene-prev]").addEventListener("click", () => step(-1));
+    hero.querySelector("[data-scene-next]").addEventListener("click", () => step(1));
     hero.addEventListener("keydown", event => {
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
-        manualStep(event.key === "ArrowLeft" ? -1 : 1);
+        step(event.key === "ArrowLeft" ? -1 : 1);
+      } else if (event.code === "Space" && event.target === hero) {
+        event.preventDefault(); held = !held;
+        keyboardFocus = false; schedule();
       }
     });
     hero.addEventListener("focusin", event => {
-      if (event.target !== toggle && event.target.matches(":focus-visible")) setAuto(false);
+      keyboardFocus = event.target.matches(":focus-visible");
+      schedule();
     });
-    hero.addEventListener("touchstart", event => {
-      if (event.touches.length !== 1 || event.target.closest("a,button")) { gesture = null; return; }
-      gesture = {x: event.touches[0].clientX, y: event.touches[0].clientY};
+    hero.addEventListener("focusout", event => {
+      if (!hero.contains(event.relatedTarget)) { keyboardFocus = false; schedule(); }
+    });
+    for (const link of hero.querySelectorAll(".hero-link")) {
+      link.addEventListener("pointerenter", e => {
+        if (e.pointerType === "mouse") { hoveringLink = true; schedule(); }
+      });
+      link.addEventListener("pointerleave", e => {
+        if (e.pointerType === "mouse") { hoveringLink = false; schedule(); }
+      });
+    }
+    hero.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1 || e.target.closest("a,button")) { gesture = null; return; }
+      gesture = {x:e.touches[0].clientX, y:e.touches[0].clientY};
     }, {passive:true});
-    hero.addEventListener("touchend", event => {
+    hero.addEventListener("touchend", e => {
       if (!gesture) return;
-      const dx = event.changedTouches[0].clientX - gesture.x;
-      const dy = event.changedTouches[0].clientY - gesture.y;
+      const dx=e.changedTouches[0].clientX-gesture.x, dy=e.changedTouches[0].clientY-gesture.y;
       gesture = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) manualStep(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.4) step(dx < 0 ? 1 : -1);
     }, {passive:true});
     hero.addEventListener("touchcancel", () => { gesture = null; }, {passive:true});
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        schedule();
-      }, {threshold:0}).observe(hero);
+        if (onScreen !== entry.isIntersecting) { onScreen=entry.isIntersecting; schedule(); syncPortrait(); }
+      }).observe(hero);
     }
-    document.addEventListener("visibilitychange", schedule);
-    motion.addEventListener("change", () => { if (motion.matches) setAuto(false); });
-    controls.hidden = false;
-    setAuto(auto);
-    const primary = frames[0].querySelector("img");
-    if (!navigator.connection?.saveData) {
-      primary.decode().then(() => {
-        window.setTimeout(() => {
-          if (onScreen && !document.hidden) photo(frames[1]);
-        }, 1200);
-      }).catch(() => {});
+    document.addEventListener("visibilitychange", () => { schedule(); syncPortrait(); });
+    motion.addEventListener("change", () => { schedule(); syncPortrait(); });
+    hero.querySelector(".scene-controls").hidden = false;
+    schedule();
+    photo(0).decode().then(() => {
+      window.setTimeout(() => {
+        portraitReady = true;
+        if (onScreen && !document.hidden && !navigator.connection?.saveData && !motion.matches) {
+          for (let i=1;i<frames.length;i++) photo(i);
+        }
+        syncPortrait();
+      }, 510);
+    }).catch(() => {});
+  }
+
+  function startBeautyFilms() {
+    const videos = [...document.querySelectorAll("[data-beauty-film]")];
+    if (!videos.length || !("IntersectionObserver" in window)) return;
+    const inView = new Set();
+    const stacked = matchMedia("(max-width: 767px), (max-width: 949px) and (hover: none) and (pointer: coarse)");
+    let observer, resizeTimer;
+    function sync(video) {
+      if (!inView.has(video) || document.hidden || motion.matches || navigator.connection?.saveData) {
+        video.pause();
+        return;
+      }
+      if (!video.hasAttribute("src")) video.src = video.dataset.filmSrc;
+      if (video.ended) video.currentTime = 0;
+      video.play().catch(() => {});
     }
+    function observeFilms() {
+      observer?.disconnect();
+      inView.clear();
+      const viewport = document.documentElement.clientHeight;
+      const top = document.querySelector(".site-header").offsetHeight;
+      const bottom = document.querySelector(".dock").offsetHeight;
+      const midpoint = Math.round(top + (viewport-top-bottom)*.49);
+      const margin = stacked.matches
+        ? `-${midpoint-4}px 0px -${viewport-midpoint-4}px 0px`
+        : `-${top}px 0px -${bottom}px 0px`;
+      const threshold = stacked.matches ? 0 : .16;
+      observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const video = entry.target;
+          const visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
+          if (visible) inView.add(video); else inView.delete(video);
+          sync(video);
+        });
+      }, {rootMargin:margin,threshold});
+      videos.forEach(video => { video.pause(); observer.observe(video); });
+    }
+    videos.forEach(video => {
+      video.muted = true;
+      video.addEventListener("playing", () => video.classList.add("is-playing"));
+      video.addEventListener("error", () => video.classList.remove("is-playing"));
+    });
+    observeFilms();
+    window.addEventListener("resize", () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(observeFilms,130);
+    },{passive:true});
+    document.addEventListener("visibilitychange", () => inView.forEach(sync));
+    motion.addEventListener("change", () => {
+      videos.forEach(video => {
+        if (motion.matches) video.classList.remove("is-playing");
+        sync(video);
+      });
+    });
   }
 
   function startRail() {
@@ -300,9 +385,9 @@
       entries.forEach(entry => { if (entry.isIntersecting) reveal(entry.target); });
     }, {rootMargin:"0px 0px 0px 0px",threshold:0});
     targets.forEach(element => {
-      element.setAttribute("data-reveal","");
+      if (!element.hasAttribute("data-reveal")) element.setAttribute("data-reveal","");
       const bounds = element.getBoundingClientRect();
-      if (bounds.bottom < 0 || (bounds.top < innerHeight && bounds.left < innerWidth && bounds.right > 0)) return;
+      if (bounds.bottom < 0 || (element.dataset.reveal !== "side" && bounds.top < innerHeight && bounds.left < innerWidth && bounds.right > 0)) return;
       element.classList.add("waiting-reveal");
       observer.observe(element);
     });
@@ -328,5 +413,6 @@
   if (hero) { openPage(); startGallery(); }
   if (document.querySelector("[data-staff-rail]")) startRail();
   revealSections();
+  startBeautyFilms();
   refreshNotice();
 })();

@@ -114,9 +114,6 @@ html:has(.theme-c) {
 .theme-c .staff-specialty { color:var(--ink); }
 .theme-c .doc-links a { color:var(--gold); border-color:var(--gold-edge); }
 .theme-c .doc-links a:hover { color:var(--gold-light); }
-.theme-c .clinic-notices { background:var(--raised); border-block:1px solid var(--line); }
-.theme-c .notice-story time { color:var(--gold); }
-.theme-c .notice-row .icon { color:var(--gold); }
 .theme-c .access { background:var(--surface); border-top:1px solid var(--line); }
 .theme-c .contact { color:var(--ink); background:var(--graphite); border-block:1px solid var(--line); }
 .theme-c .contact .en-kicker,.theme-c .contact-tel b { color:var(--gold); }

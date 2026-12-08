@@ -355,18 +355,7 @@
     });
   }
 
-  function refreshNotice() {
-    const title = document.querySelector("[data-valid-through]");
-    if (!title) return;
-    const tokyoDate = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0,10);
-    if (tokyoDate > title.dataset.validThrough) {
-      title.textContent = "休診日・診療変更の最新情報";
-      document.querySelector("[data-notice-date]").hidden = true;
-    }
-  }
-
   if (hero) { openPage(); startGallery(); }
   if (document.querySelector("[data-staff-rail]")) startRail();
   revealSections();
-  refreshNotice();
 })();

@@ -17,7 +17,13 @@
   const tbody = find("tbody");
   const list = find(".schedule-list ol");
   const notes = find("[data-calendar-status]");
-  let data, selected, monthIndex, today;
+  const slot = find(".day-slot");
+  const panel = find(".day-panel");
+  const dialog = find(".day-dialog");
+  const compact = matchMedia("(max-width: 767px), (max-width: 960px) and (max-height: 540px) and (pointer: coarse)");
+  const hasDialog = typeof dialog.showModal === "function";
+  let data, selected, monthIndex, today, opener;
+  root.classList.toggle("has-day-dialog", hasDialog);
   function dayInfo(date) {
     const rows = data.days[date] || [];
     return {
@@ -35,10 +41,19 @@
     url.searchParams.set(root.dataset.entry, date);
     return url.href;
   }
-  function bookingLink(date) {
-    const link = document.createElement("a");
-    link.href = requestUrl(date); link.target = "_blank"; link.rel = "noopener";
-    return link;
+  function setControlTarget(button) {
+    const useDialog = compact.matches && hasDialog;
+    button.setAttribute("aria-controls", useDialog ? dialog.id : panel.id);
+    if (useDialog) button.setAttribute("aria-haspopup","dialog");
+    else button.removeAttribute("aria-haspopup");
+  }
+  function dayButton(date, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.day = date;
+    button.setAttribute("aria-label", dateTitle(date) + "　" + label + "　担当医の詳細を表示");
+    setControlTarget(button);
+    return button;
   }
   function doctorDisplay(row) {
     const parts = row.label.match(/^(.*?)(?:[（(](.*?)[）)])?$/);
@@ -65,19 +80,19 @@
     const link = find(".day-request");
     link.hidden = !isRequestDay(date, info);
     if (link.hidden) link.removeAttribute("href"); else link.href = requestUrl(date);
-    for (const item of tbody.querySelectorAll("[data-day]")) item.classList.toggle("is-selected",item.dataset.day===date);
+    for (const button of root.querySelectorAll("button[data-day]")) {
+      const isSelected = button.dataset.day === date;
+      button.setAttribute("aria-pressed", String(isSelected));
+      button.classList.toggle("is-selected", isSelected);
+    }
   }
   function dayCell(date, info) {
-    const active = isRequestDay(date, info);
-    const control = active ? bookingLink(date) : document.createElement("button");
-    if (!active) control.type = "button";
-    control.className = "month-day" + (info.closed ? " is-closed" : "") + (date<today ? " is-past" : "");
-    control.dataset.day = date;
-    if (date === today) control.setAttribute("aria-current","date");
     const doctors = info.doctors.map(doctorDisplay);
     const names = doctors.map(({name,hours}) => name + (hours ? " " + hours : ""));
     const label = info.closed ? "休診" : names.join("、") || "担当医の掲載なし";
-    control.setAttribute("aria-label",dateTitle(date) + " " + label + (active ? "　予約希望フォームを別タブで開く" : "　詳細を表示"));
+    const control = dayButton(date, label);
+    control.className = "month-day" + (info.closed ? " is-closed" : "") + (date < today ? " is-past" : "");
+    if (date === today) control.setAttribute("aria-current","date");
     const number = text("span",Number(date.slice(8)), "day-number");
     control.append(number);
     if (info.closed || !doctors.length) control.append(text("span",info.closed ? "休診" : "—","cell-state"));
@@ -93,16 +108,14 @@
   }
   function agendaLine(date, info) {
     const li = document.createElement("li");
-    const active = isRequestDay(date, info);
-    const button = active ? bookingLink(date) : document.createElement("button");
-    if (!active) button.type = "button";
-    button.dataset.day = date;
     const label = info.closed ? "休診" : info.doctors.map(row => {
       const {name,hours} = doctorDisplay(row);
       return name + (hours ? "（"+hours+"）" : "");
     }).join("、") || "担当医の掲載なし";
-    button.append(text("span",dateTitle(date)),text("span",label),text("span",active?"↗":"", "agenda-arrow"));
-    if (active) button.setAttribute("aria-label",dateTitle(date)+" "+label+"　予約希望フォームを別タブで開く");
+    const button = dayButton(date, label);
+    const arrow = text("span","›","agenda-arrow");
+    arrow.setAttribute("aria-hidden","true");
+    button.append(text("span",dateTitle(date)),text("span",label),arrow);
     li.append(button); return li;
   }
   function drawMonth() {
@@ -127,13 +140,38 @@
     find(".schedule-list").open = false;
     choose(selected?.startsWith(month) ? selected : (today.startsWith(month) ? today : month+"-01"));
   }
+  function showDay(button) {
+    choose(button.dataset.day);
+    if (!compact.matches) return;
+    if (!hasDialog) {
+      panel.scrollIntoView({block:"center"});
+      return;
+    }
+    opener = button;
+    dialog.append(panel);
+    dialog.showModal();
+    panel.querySelector(".day-heading").focus({preventScroll:true});
+  }
   root.addEventListener("click", event => {
-    const day = event.target.closest("[data-day]");
-    if (day) choose(day.dataset.day);
+    const day = event.target.closest("button[data-day]");
+    if (day) showDay(day);
   });
-  root.addEventListener("focusin", event => {
-    const day = event.target.closest("[data-day]");
-    if (day && selected !== day.dataset.day) choose(day.dataset.day);
+  if (hasDialog) {
+    find(".day-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      slot.append(panel);
+      if (opener?.isConnected) opener.focus({preventScroll:true});
+      opener = null;
+    });
+  }
+  compact.addEventListener("change", () => {
+    if (!compact.matches && dialog.open) dialog.close();
+    root.querySelectorAll("button[data-day]").forEach(setControlTarget);
   });
   find("[data-prev-month]").addEventListener("click",()=>{monthIndex--; drawMonth();});
   find("[data-next-month]").addEventListener("click",()=>{monthIndex++; drawMonth();});

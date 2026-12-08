@@ -4,7 +4,7 @@ const menuSummary = menu?.querySelector("summary");
 
 if (menu) {
   menu.addEventListener("click", event => {
-    if (event.target.closest("a")) menu.open = false;
+    if (event.target.closest("a") && !event.target.closest(".treatment-search")) menu.open = false;
   });
   document.addEventListener("pointerdown", event => {
     if (menu.open && !menu.contains(event.target)) menu.open = false;

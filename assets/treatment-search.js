@@ -85,7 +85,7 @@
   panel.querySelector("[data-search-close]").addEventListener("click", () => { input.focus(); close(); });
   form.addEventListener("keydown", event => {
     if (event.isComposing || event.keyCode === 229) return;
-    if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); input.focus(); close(); }
+    if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); event.stopPropagation(); input.focus(); close(); return; }
     if (panel.hidden || !["ArrowDown","ArrowUp"].includes(event.key)) return;
     const links = Array.from(matches.querySelectorAll("a"));
     if (!links.length || (event.target !== input && !links.includes(event.target))) return;
@@ -95,6 +95,8 @@
   });
   document.addEventListener("pointerdown", event => { if (!form.contains(event.target)) close(); });
   document.addEventListener("focusin", event => { if (!form.contains(event.target)) close(); });
+  const menu = form.closest("details");
+  menu?.addEventListener("toggle", () => { if (!menu.open) close(); });
   const header = form.closest(".site-header");
   const setHeaderHeight = () => document.documentElement.style.setProperty("--head", header.offsetHeight + "px");
   setHeaderHeight();

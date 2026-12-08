@@ -19,6 +19,10 @@
 .cmp-shot{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;aspect-ratio:1.65;background:#e2dbd0;border:1px solid #d1c7bc}
 .cmp-shot img{width:100%;height:100%;object-fit:contain}
 .cmp-phone{display:none}
+.choice-nocturne .cmp-shot{background:#101112;border-color:#514935}
+.choice-nocturne .choice-title>span{color:#6b5123}
+.choice-nocturne .choice-links .view-site{background:#101112;border-color:#9a804b;color:#efdaa1}
+.choice-nocturne .choice-links .view-site:hover{background:#202122;color:#fff}
 .comparison:has(#view-phone:checked) .cmp-screen{display:none}
 .comparison:has(#view-phone:checked) .cmp-phone{display:block}
 .choice-content{padding:18px 0}

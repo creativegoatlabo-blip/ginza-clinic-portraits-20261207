@@ -87,6 +87,12 @@
 [data-reveal].waiting-reveal:focus-within, [data-reveal].waiting-reveal:focus-visible,
 [data-reveal].has-revealed { opacity:1; filter:none; transform:none; }
 .rail-heading { margin-bottom: clamp(16px,2.5vw,36px); }
+.rail-heading > .staff-summary { max-width:36em; font-size:14px; line-height:1.9; }
+.staff-summary strong { display:block; margin-bottom:.3em; font-weight:600; color:var(--ink); text-wrap:pretty; }
+.rail-hint { margin-bottom:8px; font-size:12px; color:var(--muted); }
+@media(min-width:621px) {
+  .rail-heading > div { flex:none; }
+}
 .rail-tools { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 19px; }
 .rail-picker { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
 .rail-picker select {

@@ -97,8 +97,4 @@
   document.addEventListener("focusin", event => { if (!form.contains(event.target)) close(); });
   const menu = form.closest("details");
   menu?.addEventListener("toggle", () => { if (!menu.open) close(); });
-  const header = form.closest(".site-header");
-  const setHeaderHeight = () => document.documentElement.style.setProperty("--head", header.offsetHeight + "px");
-  setHeaderHeight();
-  if ("ResizeObserver" in window) new ResizeObserver(setHeaderHeight).observe(header);
 })();

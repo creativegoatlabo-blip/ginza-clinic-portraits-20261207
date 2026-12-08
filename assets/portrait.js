@@ -2,13 +2,52 @@
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const hero = document.querySelector("[data-front-gallery]");
 
+  function fitCover() {
+    const root = document.documentElement;
+    const header = document.querySelector(".site-header");
+    const dock = document.querySelector(".dock");
+    const viewport = window.visualViewport;
+    let frame = 0;
+
+    function measure() {
+      frame = 0;
+      root.style.setProperty("--head", header.offsetHeight + "px");
+      hero.style.setProperty("--dock-height", dock.offsetHeight + "px");
+      // Pinch zoom magnifies the layout. Keep the cover at its unzoomed size.
+      if (viewport && Math.abs(viewport.scale - 1) > .01) return;
+      const height = viewport?.height || window.innerHeight;
+      if (height > 0) hero.style.setProperty("--cover-height", height + "px");
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(measure);
+    }
+    measure();
+    viewport?.addEventListener("resize", schedule);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    if ("ResizeObserver" in window) {
+      const bars = new ResizeObserver(schedule);
+      bars.observe(header);
+      bars.observe(dock);
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        header.toggleAttribute("data-over-cover", entry.isIntersecting);
+      }).observe(hero);
+    }
+  }
+
   function openPage() {
     const page = document.documentElement;
-    if (!page.classList.contains("show-opening")) return;
+    if (!page.classList.contains("show-opening")) {
+      hero.classList.add("type-ready");
+      return;
+    }
     const first = hero.querySelector(".front-frame img");
     let begun = false;
     function finish() {
       page.classList.remove("show-opening", "opening-ready");
+      hero.classList.add("type-ready");
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("hashchange", finish);
       hero.removeEventListener("pointerdown", finish);
@@ -19,7 +58,10 @@
     function reveal() {
       if (begun || !page.classList.contains("show-opening")) return;
       begun = true;
-      requestAnimationFrame(() => page.classList.add("opening-ready"));
+      requestAnimationFrame(() => {
+        page.classList.add("opening-ready");
+        hero.classList.add("type-ready");
+      });
       window.setTimeout(finish, 1320);
     }
     first.decode().then(reveal, reveal);
@@ -330,7 +372,7 @@
 
   function revealSections() {
     if (motion.matches || !("IntersectionObserver" in window)) return;
-    const targets = document.querySelectorAll("[data-reveal],.access-layout,.contact-wrap");
+    const targets = document.querySelectorAll("[data-reveal],.contact-methods");
     const reveal = element => {
       element.classList.remove("waiting-reveal");
       element.classList.add("has-revealed");
@@ -355,7 +397,31 @@
     });
   }
 
-  if (hero) { openPage(); startGallery(); }
+  function revealHeadings() {
+    if (!("IntersectionObserver" in window)) return;
+    const titles = document.querySelectorAll(
+      "main h2, main h3:not(#roster-month, #calendar-day-title), main .en-kicker, " +
+      "main .c-eyebrow, main .room-title, main .chapter-name"
+    );
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (!motion.matches) entry.target.classList.add("heading-entered");
+        observer.unobserve(entry.target);
+      }
+    }, {threshold: .12});
+    for (const title of titles) {
+      // Size the reveal to the lettering, preserving the existing line breaks.
+      const ink = document.createElement("span");
+      ink.className = "heading-ink";
+      ink.append(...title.childNodes);
+      title.append(ink);
+      observer.observe(title);
+    }
+  }
+
+  if (hero) { fitCover(); openPage(); startGallery(); }
   if (document.querySelector("[data-staff-rail]")) startRail();
   revealSections();
+  revealHeadings();
 })();

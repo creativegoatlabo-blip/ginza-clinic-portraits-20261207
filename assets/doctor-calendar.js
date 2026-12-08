@@ -85,7 +85,6 @@
       const roster = document.createElement("span");
       roster.className = "cell-roster";
       for (const doctor of doctors) roster.append(text("span",doctor.name));
-      if (doctors.length>1) roster.append(text("small","+"+(doctors.length-1),"cell-more"));
       control.append(roster);
     }
     const cell = document.createElement("td");

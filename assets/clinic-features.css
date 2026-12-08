@@ -71,7 +71,6 @@
 .cell-roster { display:flex; flex-wrap:wrap; gap:1px 5px; font-size:11px; line-height:1.4; }
 .cell-roster > span { white-space:nowrap; }
 .cell-state { color:var(--cal-context); font-size:11px; }
-.cell-more { display:none; }
 .schedule-list { border-bottom:1px solid var(--cal-rule); }
 .schedule-list summary { display:flex; justify-content:space-between; align-items:center; min-height:44px; padding:8px 2px; font-size:13px; color:var(--teal-deep); }
 .schedule-list[open] summary .icon { transform:rotate(45deg); }
@@ -151,9 +150,7 @@
   .schedule-layout { grid-template-columns:minmax(0,1fr); gap:19px; }
   .month-day { min-height:58px; padding:6px 3px; gap:4px; }
   .day-number { font-size:18px; }
-  .cell-roster { font-size:10px; align-items:baseline; gap:2px; }
-  .cell-roster > span:not(:first-child) { display:none; }
-  .cell-more { display:inline; font-size:9px; }
+  .cell-roster { display:grid; gap:1px; font-size:11px; line-height:1.35; }
   .day-panel { padding:18px 20px; }
   .day-heading { margin:6px 0 12px; }
   .month-controls button { min-height:44px; }

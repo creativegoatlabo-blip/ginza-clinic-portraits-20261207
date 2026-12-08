@@ -69,7 +69,14 @@ def one_calendar(calendar_id, start, end):
         first = max(start, begin.date())
         last = min(end - timedelta(days=1), max(begin, finish - timedelta(microseconds=1)).date())
         compact = re.sub(r"[\s【】（）。]", "", label)
-        kind = "holiday" if is_holiday else "closed" if compact in CLOSED else "notice" if is_notice else "doctor"
+        if is_holiday:
+            kind = "holiday"
+        elif compact in CLOSED:
+            kind = "closed"
+        elif is_notice or "休診" in label or "お休み" in label:
+            kind = "notice"
+        else:
+            kind = "doctor"
         for ordinal in range(first.toordinal(), last.toordinal() + 1):
             day = date.fromordinal(ordinal)
             item = {"kind": kind, "label": label}

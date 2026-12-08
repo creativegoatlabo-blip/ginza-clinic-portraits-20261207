@@ -94,7 +94,7 @@
     (next < 0 ? input : links[Math.min(next,links.length-1)]).focus();
   });
   document.addEventListener("pointerdown", event => { if (!form.contains(event.target)) close(); });
-  form.addEventListener("focusout", event => { if (!form.contains(event.relatedTarget)) close(); });
+  document.addEventListener("focusin", event => { if (!form.contains(event.target)) close(); });
   const header = form.closest(".site-header");
   const setHeaderHeight = () => document.documentElement.style.setProperty("--head", header.offsetHeight + "px");
   setHeaderHeight();

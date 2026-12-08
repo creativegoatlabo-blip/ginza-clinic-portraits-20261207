@@ -1,0 +1,43 @@
+name: Ginza preview and clinic calendar
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '19 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ginza-preview-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assemble the public mock
+        run: |
+          mkdir _site
+          cp -R index.html .nojekyll assets portrait nocturne salon _site/
+      - name: Read the clinic's public Google calendars
+        run: |
+          python -m pip --disable-pip-version-check install -r .github/scripts/calendar-requirements.txt
+          python .github/scripts/calendar_sync.py _site/assets/doctor-calendar.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish preview
+        id: publish
+        uses: actions/deploy-pages@v4

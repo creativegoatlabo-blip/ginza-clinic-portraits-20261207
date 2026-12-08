@@ -159,9 +159,12 @@
 .care-label h3 { line-height: 1.45; font-size: clamp(21px,1.9vw,36px); letter-spacing: .025em; margin-top: 5px; }
 .care-arrow { position: absolute; bottom: 8%; right: 5%; }
 .care-arrow .icon { width:16px;height:16px; }
-.care-media-note { display:block; font-size:11px; letter-spacing:.025em; margin-top:7px; }
-.place-copy .room-quote { font-size:clamp(31px,3.4vw,54px); letter-spacing:.015em; line-height:1.52; }
-.place-copy>p.quote-credit { margin:13px 0 22px; font-size:12px; letter-spacing:.1em; color:var(--teal-deep); }
+.place-copy .clinic-heading h2 { font-size:clamp(31px,3.4vw,54px); letter-spacing:.015em; line-height:1.52; }
+.clinic-intro-body p + p { margin-top:.9em; }
+.place-copy .clinic-intro-body {
+  margin-top:clamp(16px,1.6vw,28px); color:var(--muted);
+  font-size:clamp(14px,1.08vw,16px); line-height:1.95; line-break:strict;
+}
 .care-routes { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:23px 0; border-bottom:1px solid var(--line); }
 .all-care { min-height:44px; display:inline-flex; align-items:center; gap:17px; border-bottom:1px solid var(--teal-deep); color:var(--teal-deep); font-size:15px; }
 .all-care .icon { width:19px; height:19px; }
@@ -247,24 +250,6 @@
 
 .care-entry:focus-visible { outline-offset:-5px;outline-color:white; }
 
-html:has(#beauty-studies:target) { scroll-behavior:auto; }
-.beauty-studies { margin-block:0 clamp(42px,5.4vw,84px); }
-.beauty-studies figcaption { display:flex;align-items:baseline;gap:14px;padding-bottom:13px;margin-bottom:clamp(12px,1.5vw,22px);border-bottom:1px solid var(--line); }
-.beauty-studies figcaption > span { font:400 clamp(18px,1.6vw,25px)/1.45 var(--serif);letter-spacing:.075em; }
-.beauty-studies figcaption small { font-size:11px;color:var(--muted);letter-spacing:.06em; }
-.beauty-plates { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.35vw,21px); }
-.beauty-plate { display:block;min-width:0;color:var(--ink); }
-.plate-frame { display:block;overflow:hidden;aspect-ratio:4/5;background:var(--porcelain); }
-.plate-frame img { width:100%;height:100%;object-fit:cover;object-position:center; }
-.plate-label { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 1px 4px;font-size:12px;letter-spacing:.1em; }
-.plate-label .icon { width:13px;height:13px;color:var(--muted); }
-@media(hover:hover){.beauty-plate:hover .plate-label{text-decoration:underline;text-underline-offset:4px}}
-@media(max-width:700px){
-  .beauty-plates { grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 9px; }
-  .beauty-studies figcaption { padding-bottom:8px; }
-  .plate-label { padding-top:6px; }
-}
-
 /* The portrait and the four close studies use independent photographic compositions. */
 .theme-a .front-face img { object-position: center top; }
 .theme-a .front-frame:not(.front-face) { background: #705b4c; }
@@ -283,11 +268,6 @@ html:has(#beauty-studies:target) { scroll-behavior:auto; }
 .fallback-directions { display:flex; flex-wrap:wrap; gap:10px 23px; padding-block:20px; }
 .fallback-directions a { text-decoration:underline; text-underline-offset:4px; }
 
-.beauty-plates { grid-template-columns:1.5fr repeat(2,minmax(0,1fr)); gap:clamp(15px,1.4vw,26px); }
-.beauty-plate .plate-frame { aspect-ratio:1.52; }
-.plate-face { grid-row:span 2; display:flex; flex-direction:column; }
-.plate-face .plate-frame { flex:1; aspect-ratio:auto; min-height:0; position:relative; }
-.plate-face .plate-frame img { position:absolute; inset:0; object-position:center 35%; }
 @media(min-width:701px) {
   .theme-a .front-frames .front-lips img { object-position:center 38%; }
 }
@@ -300,11 +280,6 @@ html:has(#beauty-studies:target) { scroll-behavior:auto; }
   .theme-a .front-eyes img { object-position:54% center; }
   .doctor-shortcut { gap:6px; font-size:10px; }
   .doctor-shortcut .icon { width:24px; height:24px; padding:5px; }
-  .beauty-plates { grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px 11px; }
-  .plate-face { grid-column:1/-1; grid-row:auto; display:block; }
-  .beauty-plate .plate-frame { aspect-ratio:4/5; }
-  .plate-face .plate-frame { aspect-ratio:1.09; }
-  .plate-face .plate-frame img { object-position:center 32%; }
 }
 .front-frame.is-current { pointer-events:auto; }
 .cover-photo-link { position:absolute; inset:0; display:block; touch-action:pan-y pinch-zoom; }

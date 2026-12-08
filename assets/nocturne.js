@@ -2,7 +2,6 @@
   const page = document.querySelector(".theme-c");
   if (!page) return;
   const hero = page.querySelector("[data-front-gallery]");
-  const room = page.querySelector("[data-architecture]");
   const progress = page.querySelector(".reading-progress");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const indexLinks = [...page.querySelectorAll(".treatment-index a")];
@@ -32,12 +31,7 @@
       const drift = Math.min(18, Math.max(0, -heroRect.top / heroRect.height * 22));
       hero.style.setProperty("--hero-drift", drift.toFixed(2) + "px");
     }
-    const roomRect = room.getBoundingClientRect();
-    if (roomRect.bottom > 0 && roomRect.top < viewport) {
-      const phase = (viewport - roomRect.top) / (viewport + roomRect.height) * 2 - 1;
-      const drift = phase * Math.min(26, roomRect.height * .05);
-      room.style.setProperty("--room-drift", drift.toFixed(2) + "px");
-    }
+
   }
   function schedule() {
     if (scheduled || document.hidden) return;

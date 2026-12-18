@@ -124,7 +124,6 @@ if (menu) {
   const banner = $('#enlarge img');
   const viewer = $('#viewer');
   const hero = $('.opening-view');
-  const lobby = $('.visit-frame img');
   const views = [
     ['front','正面から見た顔全体。上まぶたの開きが異なる2つの表情の説明図','正面から、目の開きと表情を見比べてください。'],
     ['eyes','開きの違う上まぶたと黒目の関係を描いた目元の拡大図','上まぶたが黒目にかかる位置と、二重の幅に注目してください。'],
@@ -194,14 +193,9 @@ if (menu) {
     let queued=false;
     const depth = () => {
       queued=false;
-      if(reducedMotion.matches) {hero.style.removeProperty('--shift');lobby.style.removeProperty('--shift');return}
+      if(reducedMotion.matches) {hero.style.removeProperty('--shift');return}
       const h = hero.parentElement.getBoundingClientRect();
-      const room = lobby.parentElement.getBoundingClientRect();
       if(h.bottom>0)hero.style.setProperty('--shift',Math.max(0,Math.min(innerWidth<=760?21:68,scrollY*.095))+'px');
-      if(room.bottom>0 && room.top<innerHeight){
-        const pos=(innerHeight-room.top)/(room.height+innerHeight);
-        lobby.style.setProperty('--shift',((pos-.5)*room.height*.103)+'px');
-      }
     };
     const update=()=>{if(!queued){queued=true;requestAnimationFrame(depth)}};
     window.addEventListener('scroll',update,{passive:true});
